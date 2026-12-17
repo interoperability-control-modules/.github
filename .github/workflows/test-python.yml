@@ -25,6 +25,10 @@ on:
           before the project (for packages not yet on PyPI)
         type: string
         default: ""
+      pytest-args:
+        description: Extra arguments for pytest, for example -m "not browser"
+        type: string
+        default: ""
       checkout-ref:
         description: Ref to check out; empty uses the triggering ref
         type: string
@@ -79,7 +83,7 @@ jobs:
           extras=""
           [ -n "${{ inputs.extras }}" ] && extras="--extras \"${{ inputs.extras }}\""
           eval poetry install --no-interaction --with dev $extras
-          poetry run pytest
+          poetry run pytest ${{ inputs.pytest-args }}
 
       - name: Install project and run tests (pip)
         if: ${{ inputs.install-tool == 'pip' }}
@@ -92,4 +96,4 @@ jobs:
           [ -n "$extras" ] && spec="$spec[${extras// /,}]"
           python -m pip install "${args[@]}" -e "$spec" pytest
           cd "${{ inputs.working-directory }}"
-          python -m pytest
+          python -m pytest ${{ inputs.pytest-args }}
